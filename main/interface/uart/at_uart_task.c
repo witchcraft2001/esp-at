@@ -555,11 +555,23 @@ static uint8_t at_setupCmdUart(uint8_t para_num)
     esp_at_response_result(ESP_AT_RESULT_CODE_OK);
 
     uart_wait_tx_done(esp_at_uart_port,portMAX_DELAY);
-    uart_set_baudrate(esp_at_uart_port,uart_config.baudrate);
-    uart_set_word_length(esp_at_uart_port,uart_config.data_bits);
-    uart_set_stop_bits(esp_at_uart_port,uart_config.stop_bits);
-    uart_set_parity(esp_at_uart_port,uart_config.parity);
-    uart_set_hw_flow_ctrl(esp_at_uart_port,uart_config.flow_control,120);
+    /*
+     * Apply the complete UART configuration instead of updating only the
+     * UART registers.  On ESP8266 uart_param_config() also selects the
+     * GPIO13 CTS and GPIO15 RTS pin functions when they are requested.
+     * The old sequence left GPIO13 unmapped when flow control was changed
+     * at runtime, so AT+UART_CUR reported mode 3 without actually enabling
+     * the ESP CTS input.
+     */
+    uart_config_t apply_config = {
+        .baud_rate = uart_config.baudrate,
+        .data_bits = uart_config.data_bits,
+        .parity = uart_config.parity,
+        .stop_bits = uart_config.stop_bits,
+        .flow_ctrl = uart_config.flow_control,
+        .rx_flow_ctrl_thresh = 120,
+    };
+    uart_param_config(esp_at_uart_port, &apply_config);
     return ESP_AT_RESULT_CODE_PROCESS_DONE;
 }
 

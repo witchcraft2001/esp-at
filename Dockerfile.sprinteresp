@@ -1,0 +1,42 @@
+FROM --platform=linux/amd64 ubuntu:20.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bison \
+        ca-certificates \
+        ccache \
+        cmake \
+        flex \
+        g++ \
+        gcc \
+        git \
+        gperf \
+        libffi-dev \
+        libncurses-dev \
+        libssl-dev \
+        make \
+        ninja-build \
+        python3 \
+        python3-pip \
+        python3-setuptools \
+        python3-venv \
+        wget \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git config --global \
+        url."https://github.com/eclipse-tinydtls/tinydtls.git".insteadOf \
+        "https://git.eclipse.org/r/tinydtls/org.eclipse.tinydtls" \
+    && git clone --branch release/v3.4 https://github.com/espressif/ESP8266_RTOS_SDK.git /opt/esp-idf \
+    && cd /opt/esp-idf \
+    && git checkout ff16a35c362047b47c0b3d29c02ef9755b623447 \
+    && git submodule update --init --recursive
+
+RUN ln -s /usr/bin/python3 /usr/local/bin/python
+
+RUN /opt/esp-idf/install.sh \
+    && python3 -m pip install pyyaml xlrd
+
+ENV IDF_PATH=/opt/esp-idf
+WORKDIR /work

@@ -6,10 +6,21 @@ esp-idf
 
 include/config
 include/sdkconfig.h
-build/
+# Build artifacts. Keep only the verified SprinterESP image below.
+/build/*
+!/build/SprinterESP_v2.2.2.0/
+/build/SprinterESP_v2.2.2.0/*
+!/build/SprinterESP_v2.2.2.0/SprinterESP-AT-v2.2.2.0-runtime-flow-fix-full-2MB.bin
 sdkconfig.old
 sdkconfig
 .DS_Store
+
+# Local SDK, toolchain, source snapshots, and Python build environment
+/build-sdk-native/
+/build-src-v2.2.2/
+/build-src-v2.2.2-native/
+/build-tools-native/
+/build-python-env/
 
 *.pyc
 
