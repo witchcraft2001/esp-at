@@ -28,6 +28,7 @@
 #include "freertos/task.h"
 #include "esp_system.h"
 #include "nvs_flash.h"
+#include "sprinteresp_version.h"
 
 #ifdef CONFIG_AT_WIFI_COMMAND_SUPPORT
 #include "esp_event.h"
@@ -112,6 +113,9 @@ void app_main()
         sprintf((char*)version + strlen((char*)version),"Bin version:%s(%s)\r\n", CONFIG_ESP_AT_FW_VERSION, esp_at_get_current_module_name());
     }
 #endif
+    /* SprinterESP: which of our firmware revisions this is (sprinteresp_version.h) */
+    snprintf((char*)version + strlen((char*)version), 256 - strlen((char*)version),
+             "SprinterESP:r%s %s %s\r\n", SPRINTERESP_FW_REVISION, SPRINTERESP_FW_DATE, SPRINTERESP_FW_PATCHES);
     esp_at_module_init (CONFIG_AT_SOCKET_MAX_CONN_NUM, version);  // reserved one for server
     free(version);
 
